@@ -1,0 +1,1001 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌙 深夜单身俱乐部 · 今夜不设防</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;700;900&display=swap');
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: #0a0a0f;
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  
+  /* 星空背景 */
+  .stars {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(156, 39, 176, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(33, 150, 243, 0.08) 0%, transparent 60%);
+  }
+  
+  /* 内容 */
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px 16px 100px;
+  }
+  
+  /* 头部 */
+  .header {
+    text-align: center;
+    padding: 40px 0 30px;
+  }
+  
+  .header .logo {
+    font-size: 60px;
+    display: block;
+    margin-bottom: 8px;
+    animation: float 3s ease-in-out infinite;
+  }
+  
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  
+  .header h1 {
+    font-size: 28px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #ff6b9d, #c44dff, #6ec6ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 2px;
+  }
+  
+  .header .subtitle {
+    margin-top: 8px;
+    color: rgba(255,255,255,0.5);
+    font-size: 14px;
+    letter-spacing: 4px;
+  }
+  
+  .header .subtitle .blink {
+    animation: blink 1s step-end infinite;
+  }
+  
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+  
+  /* 在线人数 */
+  .online-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,75,75,0.15);
+    border: 1px solid rgba(255,75,75,0.3);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    color: #ff6b6b;
+    margin-top: 12px;
+  }
+  
+  .online-dot {
+    width: 8px; height: 8px;
+    background: #ff4757;
+    border-radius: 50%;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+  
+  /* 卡片 */
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 24px 20px;
+    margin-bottom: 16px;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s;
+  }
+  
+  .card:hover {
+    border-color: rgba(255,255,255,0.15);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  }
+  
+  .card-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .card-title .icon { font-size: 22px; }
+  
+  /* 按钮 */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 28px;
+    border: none;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: inherit;
+    color: #fff;
+  }
+  
+  .btn:active { transform: scale(0.95); }
+  .btn-primary { background: linear-gradient(135deg, #ff6b9d, #c44dff); }
+  .btn-primary:hover { box-shadow: 0 4px 20px rgba(196,77,255,0.4); transform: translateY(-2px); }
+  .btn-secondary { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); }
+  .btn-secondary:hover { background: rgba(255,255,255,0.12); }
+  .btn-danger { background: linear-gradient(135deg, #ff6b6b, #ee5a24); }
+  .btn-success { background: linear-gradient(135deg, #00b894, #00cec9); }
+  .btn-block { display: flex; width: 100%; justify-content: center; }
+  
+  /* 匹配器 */
+  .matcher-display {
+    text-align: center;
+    padding: 20px 0;
+  }
+  
+  .match-pair {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  
+  .match-avatar {
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    border: 2px solid rgba(255,255,255,0.15);
+    transition: all 0.5s;
+  }
+  
+  .match-avatar.rotating { animation: spin 0.6s ease-in-out; }
+  @keyframes spin { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.2); } 100% { transform: rotate(360deg) scale(1); } }
+  
+  .match-heart {
+    font-size: 28px;
+    animation: heartBeat 1s ease-in-out infinite;
+  }
+  
+  @keyframes heartBeat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.3); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.15); }
+    60% { transform: scale(1); }
+  }
+  
+  .match-name {
+    font-size: 20px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  
+  .match-desc {
+    font-size: 14px;
+    color: rgba(255,255,255,0.6);
+    margin-top: 8px;
+    min-height: 24px;
+  }
+  
+  .match-tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin: 4px;
+  }
+  
+  /* 土味情话 */
+  .pickup-line {
+    text-align: center;
+    font-size: 18px;
+    line-height: 1.8;
+    padding: 16px 0;
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .pickup-line .text {
+    background: linear-gradient(135deg, #ffd93d, #ff6b6b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 700;
+  }
+  
+  /* 深夜福利 */
+  .welfare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  
+  .welfare-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 16px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  
+  .welfare-item:hover {
+    background: rgba(255,255,255,0.08);
+    transform: scale(1.03);
+  }
+  
+  .welfare-item .emoji { font-size: 36px; display: block; margin-bottom: 8px; }
+  .welfare-item .label { font-size: 14px; font-weight: 600; }
+  .welfare-item .desc { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 4px; }
+  
+  .welfare-modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .welfare-modal.active { display: flex; }
+  
+  .welfare-modal-content {
+    background: #1a1a2e;
+    border-radius: 24px;
+    padding: 32px;
+    max-width: 380px;
+    width: 90%;
+    text-align: center;
+    animation: modalIn 0.3s ease-out;
+  }
+  
+  @keyframes modalIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  
+  .welfare-modal-content .big-emoji { font-size: 72px; display: block; margin-bottom: 16px; }
+  .welfare-modal-content h3 { font-size: 22px; margin-bottom: 12px; }
+  .welfare-modal-content p { color: rgba(255,255,255,0.7); line-height: 1.8; font-size: 15px; margin-bottom: 20px; }
+  
+  /* 签到区 */
+  .checkin-area {
+    text-align: center;
+  }
+  
+  .checkin-area .date {
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 8px;
+  }
+  
+  .checkin-streak {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin: 12px 0;
+  }
+  
+  .streak-day {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    background: rgba(255,255,255,0.05);
+  }
+  
+  .streak-day.checked {
+    background: linear-gradient(135deg, #ff6b9d, #c44dff);
+    box-shadow: 0 2px 10px rgba(196,77,255,0.3);
+  }
+  
+  /* 评论区 */
+  .comments-list {
+    max-height: 300px;
+    overflow-y: auto;
+    margin: 12px 0;
+  }
+  
+  .comments-list::-webkit-scrollbar { width: 4px; }
+  .comments-list::-webkit-scrollbar-track { background: transparent; }
+  .comments-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+  
+  .comment-item {
+    display: flex;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  
+  .comment-avatar { font-size: 24px; flex-shrink: 0; }
+  .comment-body { flex: 1; }
+  .comment-name { font-size: 13px; font-weight: 600; color: #c44dff; }
+  .comment-time { font-size: 11px; color: rgba(255,255,255,0.3); margin-left: 8px; }
+  .comment-text { font-size: 14px; margin-top: 4px; line-height: 1.6; }
+  
+  .comment-input-area {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  
+  .comment-input-area input {
+    flex: 1;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: #fff;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  
+  .comment-input-area input:focus { border-color: #c44dff; }
+  .comment-input-area input::placeholder { color: rgba(255,255,255,0.3); }
+  
+  .comment-input-area .btn {
+    padding: 12px 20px;
+    border-radius: 12px;
+  }
+  
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: rgba(26,26,46,0.95);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 14px 24px;
+    border-radius: 16px;
+    font-size: 14px;
+    z-index: 200;
+    opacity: 0;
+    transition: all 0.4s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  
+  /* 页脚 */
+  .footer {
+    text-align: center;
+    padding: 40px 0 20px;
+    color: rgba(255,255,255,0.2);
+    font-size: 12px;
+    line-height: 2;
+  }
+  
+  .footer .secret {
+    cursor: pointer;
+    color: rgba(255,255,255,0.1);
+    transition: color 0.3s;
+  }
+  
+  .footer .secret:hover { color: rgba(255,255,255,0.5); }
+  
+  /* 响应式 */
+  @media (max-width: 480px) {
+    .container { padding: 12px 12px 80px; }
+    .header h1 { font-size: 22px; }
+    .welfare-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .match-pair { gap: 12px; }
+    .match-avatar { width: 56px; height: 56px; font-size: 26px; }
+    .pickup-line { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+
+<div class="container">
+
+  <!-- 头部 -->
+  <div class="header">
+    <span class="logo">🌙</span>
+    <h1>深夜单身俱乐部</h1>
+    <div class="subtitle">💔 今夜不设防 · <span class="blink">🕐 深夜营业中</span></div>
+    <div class="online-count">
+      <span class="online-dot"></span>
+      <span id="onlineNum">1,337</span> 位单身贵族在线
+    </div>
+  </div>
+
+  <!-- 签到 -->
+  <div class="card" id="checkinCard">
+    <div class="card-title"><span class="icon">📅</span> 深夜签到</div>
+    <div class="checkin-area">
+      <div class="date" id="currentDate"></div>
+      <div class="checkin-streak" id="streakDays"></div>
+      <button class="btn btn-primary btn-block" onclick="doCheckin()">
+        ✅ 签到 · 寻找今夜的有缘人
+      </button>
+      <div style="margin-top:8px; font-size:12px; color:rgba(255,255,255,0.4);">
+        已连续签到 <strong id="streakCount" style="color:#ff6b9d;">0</strong> 天
+      </div>
+    </div>
+  </div>
+
+  <!-- 缘分匹配器 -->
+  <div class="card">
+    <div class="card-title"><span class="icon">💘</span> 缘分匹配器 <span style="font-size:11px; color:rgba(255,255,255,0.3); font-weight:400;">· 已匹配成功 0 次</span></div>
+    <div class="matcher-display">
+      <div class="match-pair">
+        <div class="match-avatar" id="avatar1">😭</div>
+        <span class="match-heart">💔</span>
+        <div class="match-avatar" id="avatar2">😭</div>
+      </div>
+      <div class="match-name" id="matchResult">今夜，你会遇见谁？</div>
+      <div class="match-desc" id="matchDesc">点击下方按钮，让命运来安排</div>
+      <div id="matchTags" style="margin-top:8px;"></div>
+      <button class="btn btn-danger btn-block" style="margin-top:16px;" onclick="doMatch()">
+        🔮 匹配一位有缘人
+      </button>
+    </div>
+  </div>
+
+  <!-- 土味情话生成器 -->
+  <div class="card">
+    <div class="card-title"><span class="icon">💬</span> 土味情话生成器 <span style="font-size:11px; color:rgba(255,255,255,0.3); font-weight:400;">· 撩不动算我输</span></div>
+    <div class="pickup-line" id="pickupLine">
+      <span class="text">点击下方按钮，生成一句让你脸红的情话 😳</span>
+    </div>
+    <button class="btn btn-secondary btn-block" onclick="generatePickup()">
+      🎲 再来一句
+    </button>
+  </div>
+
+  <!-- 深夜福利社 -->
+  <div class="card">
+    <div class="card-title"><span class="icon">🎁</span> 深夜福利社 <span style="font-size:11px; color:rgba(255,255,255,0.3); font-weight:400;">· 未成年请在成年人陪同下观看</span></div>
+    <div class="welfare-grid">
+      <div class="welfare-item" onclick="showWelfare(0)">
+        <span class="emoji">🍜</span>
+        <div class="label">深夜泡面配方</div>
+        <div class="desc">一个人的深夜食堂</div>
+      </div>
+      <div class="welfare-item" onclick="showWelfare(1)">
+        <span class="emoji">🎮</span>
+        <div class="label">单身狗小游戏</div>
+        <div class="desc">一个人也能玩</div>
+      </div>
+      <div class="welfare-item" onclick="showWelfare(2)">
+        <span class="emoji">📺</span>
+        <div class="label">催泪片单</div>
+        <div class="desc">哭完又是一条好汉</div>
+      </div>
+      <div class="welfare-item" onclick="showWelfare(3)">
+        <span class="emoji">🎵</span>
+        <div class="label">深夜歌单</div>
+        <div class="desc">失恋专用BGM</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 今夜话题 -->
+  <div class="card">
+    <div class="card-title"><span class="icon">🔥</span> 今夜热门话题</div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      <span class="match-tag" style="background:rgba(255,107,107,0.2);color:#ff6b6b;cursor:pointer;" onclick="showTopic(0)">#前女友今天结婚了#</span>
+      <span class="match-tag" style="background:rgba(255,215,61,0.2);color:#ffd93d;cursor:pointer;" onclick="showTopic(1)">#母单25年什么水平#</span>
+      <span class="match-tag" style="background:rgba(108,198,255,0.2);color:#6ec6ff;cursor:pointer;" onclick="showTopic(2)">#相亲遇到小学同学#</span>
+      <span class="match-tag" style="background:rgba(0,184,148,0.2);color:#00b894;cursor:pointer;" onclick="showTopic(3)">#一个人的周末怎么过#</span>
+      <span class="match-tag" style="background:rgba(196,77,255,0.2);color:#c44dff;cursor:pointer;" onclick="showTopic(4)">#给未来的对象留个言#</span>
+    </div>
+  </div>
+
+  <!-- 评论区 -->
+  <div class="card">
+    <div class="card-title"><span class="icon">💬</span> 深夜树洞 · 评论区</div>
+    <div class="comments-list" id="commentsList"></div>
+    <div class="comment-input-area">
+      <input type="text" id="commentInput" placeholder="说说你的深夜故事..." maxlength="100">
+      <button class="btn btn-primary" onclick="postComment()">发送</button>
+    </div>
+  </div>
+
+  <!-- 页脚 -->
+  <div class="footer">
+    🌙 深夜单身俱乐部 · 版权所有<br>
+    本站内容纯属虚构，如有雷同<br>
+    那你可能真的需要点个匹配<br>
+    <span class="secret" onclick="showEasterEgg()">❤️ 献给每一个还在等待的你</span>
+  </div>
+
+</div>
+
+<!-- 福利弹窗 -->
+<div class="welfare-modal" id="welfareModal">
+  <div class="welfare-modal-content">
+    <span class="big-emoji" id="welfareEmoji">🍜</span>
+    <h3 id="welfareTitle">深夜泡面配方</h3>
+    <p id="welfareDesc">内容加载中...</p>
+    <button class="btn btn-secondary btn-block" onclick="closeWelfare()">👌 已收到，晚安</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== 数据 =====
+
+const avatars = ['😭','😅','🤣','🥹','😏','😎','🤪','🥺','😤','🤯','🥳','😴','🤒','🥶','🤡','👻','💀','🫠','😶‍🌫️','🥴','🤭','😳','🥰','😘','🫡','🤓','😈','👽','🤖','🎃'];
+
+const matchPool = [
+  { name: '林小北', desc: '二次元宅男，月薪3000，梦想是穿越到异世界', tags: ['二次元','月欠族','母单'] },
+  { name: '王阿姨', desc: '自称永远18岁，实际…你猜？养了三只猫', tags: ['猫奴','煮饭婆','御姐'] },
+  { name: '张铁柱', desc: '程序员，发际线后移中，擅长修电脑和写bug', tags: ['程序员','发际线堪忧','老实人'] },
+  { name: '李翠花', desc: '广场舞预备选手，最大的爱好是催婚别人', tags: ['热心肠','催婚达人','广场舞'] },
+  { name: '赵英俊', desc: '自拍狂魔，朋友圈每天九宫格，P图技术一流', tags: ['自拍达人','P图高手','精致'] },
+  { name: '陈大锤', desc: '健身教练，实际上练得最好的是修图软件', tags: ['健身','蛋白粉','自恋'] },
+  { name: '周淑芬', desc: '追星少女，老公换得比手机还勤', tags: ['追星','墙头草','尖叫鸡'] },
+  { name: '吴彦祖分祖', desc: '自认为长得像彦祖，实际像曾志伟', tags: ['自信','嘴炮','气氛组'] },
+  { name: '郑有钱', desc: '家里有矿，但相亲要求对方''不能图我的钱''', tags: ['土豪','凡尔赛','矛盾体'] },
+  { name: '孙漂亮', desc: '美妆博主，卸妆后妈都不认识', tags: ['美妆','变脸','精致猪猪'] },
+  { name: '马大哈', desc: '今天忘带钥匙，昨天忘带手机，前天忘了自己是谁', tags: ['迷糊','健忘','可爱'] },
+  { name: '黄小厨', desc: '会做黑暗料理，自称米其林三星水准', tags: ['厨艺','吃货','自信'] },
+  { name: '刘得住', desc: '社恐晚期，线上重拳出击，线下唯唯诺诺', tags: ['社恐','键盘侠','反差'] },
+  { name: '杨超越她哥', desc: '锦鲤体质，但全用在抽卡上了', tags: ['非酋','氪金','执念'] },
+];
+
+const pickupLines = [
+  '你属什么的？——属狗的。不，你是属于我的。😏',
+  '你知道我的缺点是什么吗？——缺点你。🥺',
+  '你累不累？——你在我脑子里跑了一天了。🧠',
+  '可以帮我个忙吗？——帮我照顾好你自己。❤️',
+  '你有地图吗？——我一直在你的世界里迷路。🗺️',
+  '你是哪里人？——你是我的心上人。💘',
+  '你知道吗？我最近在健身。——练什么？——练怎么抱你。💪',
+  '你脸上有点东西。——有什么？——有点漂亮。😳',
+  '我想买块地。——什么地？——你的死心塌地。🏠',
+  '你是什么血型？——A型。不，你是我的理想型。🩸',
+  '我们可以做朋友吗？——那是我的第一步，第二步是把你带走。🫡',
+  '你知道我最喜欢什么神吗？——你的眼神。👀',
+  '你知不知道你现在像什么？——像我的女朋友。😎',
+  '我最近在学一门新语言。——什么语言？——想你的每一天。📖',
+  '知道我和唐僧的区别吗？——唐僧取经，我娶你。🙏',
+  '你上辈子一定是碳酸饮料吧？——为什么？——因为我一看到你就冒泡。🫧',
+  '你走路这么慢，是不是被我绊住了？🫣',
+  '你是什么星座？——我是你的专属星座。⭐',
+  '你的眼睛真好看。——但没我的好看，因为我的眼里有你。👁️',
+  '我好像吃错药了。——什么药？——你给的毒药，我已经上瘾了。💊',
+  '你闻到什么味道了吗？——你一出现，空气都变甜了。🍯',
+  '我有点害怕。——怕什么？——怕你的手会跑进我心里。😱',
+  '你穿的真少。——我怕穿太多，你会看不见我的心。🔥',
+  '你的手机有信号吗？——为什么我打不通你的心？📱',
+  '你知道世界上最温暖的地方是哪里吗？——你的怀里。🌡️',
+  '你喜欢狗还是猫？——我喜欢你，你这个单身狗。🐶',
+  '你会不会觉得我有点自来熟？——不，是自来妻。👰',
+  '你累不累？——你都在我心里跑了好几圈了。🏃',
+  '你为什么会单身？——因为我在等你啊。⏳',
+  '我有件大事要跟你说。——什么事？——我们的事。🤝',
+];
+
+const welfareData = [
+  {
+    emoji: '🍜',
+    title: '深夜泡面秘方 · 单身贵族版',
+    desc: '1. 泡面煮到七分熟捞出<br>2. 加一片芝士 + 一个鸡蛋 + 两根火腿肠<br>3. 最重要的是——打开手机放一部催泪电影<br>4. 边吃边哭，面汤里混进泪水更入味'
+  },
+  {
+    emoji: '🎮',
+    title: '单身狗の深夜小游戏',
+    desc: '👉 "她到底喜不喜欢我" 猜谜游戏<br>👉 "前任的ins刷到第几张会破防" 大挑战<br>👉 "数羊不如数前女友" 催眠大法<br><br>⚠️ 温馨提示：玩到天亮概不负责'
+  },
+  {
+    emoji: '📺',
+    title: '深夜催泪片单 · 哭完就好',
+    desc: '🎬 《你的名字》—— 人家穿越时空都要在一起<br>🎬 《情书》—— 暗恋天花板，哭成狗<br>🎬 《泰坦尼克号》—— 看完更不想找对象了<br>🎬 《花束般的恋爱》—— 当代年轻人恋爱实录'
+  },
+  {
+    emoji: '🎵',
+    title: '深夜BGM · 失恋专属歌单',
+    desc: '🎧 《嘉宾》—— 张远（婚礼上我是嘉宾）<br>🎧 《体面》—— 于文文（分手要体面）<br>🎧 《后来》—— 刘若英（后来我总算学会了）<br>🎧 《孤勇者》—— 陈奕迅（单身的人都是孤勇者）'
+  },
+];
+
+const topics = [
+  '💔 前女友今天结婚了，我随了200块份子钱，她老公给了我400。这波不亏，但心里还是有点堵。大家说说你们的意难平吧！',
+  '🧑‍🦲 母单25年了，我妈说我再不带对象回家过年就不用回了。有没有同病相怜的兄弟集美？我们报团取暖吧！',
+  '😱 今天去相亲，发现对方是我小学同桌！小学的时候我往她笔盒里放过毛毛虫…现在她在对面微笑着看着我，我感觉命不久矣。',
+  '🏠 周末一个人在家，从周五晚上躺到周日下午，中间只起来拿了三次外卖。有没有人跟我一样的？评论让我知道我不是一个人！',
+  '💌 给未来的对象留个言吧！我先来：亲爱的，你在哪？我都等你好多年了，你再不来我就要跟我妈介绍的隔壁老王在一起了！！！'
+];
+
+const commentTemplates = [
+  { name: '匿名网友', avatar: '😭', text: '大半夜的看到这个，我哭了，不是因为感动，是因为我也单身。' },
+  { name: '深夜emo人', avatar: '🥺', text: '为什么推荐这个给我？算法你在监视我吗？' },
+  { name: '吃瓜群众', avatar: '🤣', text: '哈哈哈哈笑死，但笑着笑着就哭了' },
+  { name: '鸡汤大师', avatar: '🧘', text: '一个人也挺好的，真的，我不酸，真的。' },
+  { name: '暴躁老哥', avatar: '🤬', text: '我特么点了十次匹配，结果匹配到同一个人？？这算法是认真的吗' },
+  { name: '浪漫主义', avatar: '🌹', text: '我相信爱情，只是爱情不相信我。' },
+  { name: '人间清醒', avatar: '🧠', text: '说到底，是我配不上人家，还是人家看不上我？这是个问题。' },
+  { name: '沙雕网友', avatar: '🤪', text: '你们都在找对象，而我只想找到我的充电器。' },
+  { name: '文艺青年', avatar: '📖', text: '今夜月色真美，可惜无人与我共赏。' },
+  { name: '吃货一枚', avatar: '🍔', text: '对象是什么？好吃吗？能泡面吃吗？' },
+];
+
+// ===== 状态 =====
+let checkinCount = parseInt(localStorage.getItem('checkinCount') || '0');
+let lastCheckinDate = localStorage.getItem('lastCheckinDate') || '';
+let comments = JSON.parse(localStorage.getItem('comments') || '[]');
+let matchCount = 0;
+
+// ===== 初始化 =====
+
+function init() {
+  document.getElementById('currentDate').textContent = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+  renderStreak();
+  renderComments();
+  if (comments.length === 0) {
+    // 添加预置评论
+    comments = commentTemplates.slice(0, 5);
+    saveComments();
+    renderComments();
+  }
+  updateOnlineCount();
+}
+
+function updateOnlineCount() {
+  const base = 1337;
+  const variance = Math.floor(Math.random() * 200);
+  const el = document.getElementById('onlineNum');
+  el.textContent = (base + variance).toLocaleString();
+  setTimeout(updateOnlineCount, 5000 + Math.random() * 10000);
+}
+
+// ===== 签到 =====
+
+function renderStreak() {
+  const today = new Date().toDateString();
+  const last = new Date(lastCheckinDate).toDateString();
+  
+  // 检查是否连续
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  if (last && last !== today && last !== yesterday) {
+    checkinCount = 0;
+  }
+  
+  document.getElementById('streakCount').textContent = checkinCount;
+  
+  const container = document.getElementById('streakDays');
+  container.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const d = document.createElement('div');
+    d.className = 'streak-day';
+    if (i < Math.min(checkinCount, 7)) {
+      d.classList.add('checked');
+      d.textContent = '✅';
+    } else {
+      d.textContent = '🌑';
+    }
+    container.appendChild(d);
+  }
+}
+
+function doCheckin() {
+  const today = new Date().toDateString();
+  const last = new Date(lastCheckinDate).toDateString();
+  
+  if (last === today) {
+    showToast('😅 今天已经签过到啦，明天再来吧！');
+    return;
+  }
+  
+  checkinCount++;
+  lastCheckinDate = new Date().toISOString();
+  localStorage.setItem('checkinCount', checkinCount.toString());
+  localStorage.setItem('lastCheckinDate', lastCheckinDate);
+  
+  renderStreak();
+  
+  // 显示签到奖励
+  const bonuses = [
+    '🎉 获得 "今夜单身冠军" 称号！',
+    '🎉 获得桃花运 +1！虽然并没有用',
+    '🎉 获得泡面一桶（虚拟）！',
+    '🎉 解锁成就：坚持单身的第' + checkinCount + '天',
+    '🎉 系统赠送你一个虚拟对象，请查收（已发货，快递在路上）',
+    '🎉 恭喜！你已经比' + (checkinCount * 3) + '%的用户更会单身了',
+    '🎉 获得 "深夜守夜人" 限定勋章 🏅',
+  ];
+  const bonus = bonuses[Math.floor(Math.random() * bonuses.length)];
+  showToast('✅ 签到成功！' + bonus);
+  
+  // 有一定概率触发特殊事件
+  if (checkinCount > 0 && checkinCount % 7 === 0) {
+    setTimeout(() => showToast('🎊 恭喜达成 ' + checkinCount + ' 天连续签到！月老被你的诚意感动了（并没有）'), 1500);
+  }
+}
+
+// ===== 缘分匹配 =====
+
+function doMatch() {
+  const a1 = document.getElementById('avatar1');
+  const a2 = document.getElementById('avatar2');
+  const result = document.getElementById('matchResult');
+  const desc = document.getElementById('matchDesc');
+  const tags = document.getElementById('matchTags');
+  const heart = document.querySelector('.match-heart');
+  
+  // 随机用户头像
+  a1.classList.add('rotating');
+  a2.classList.add('rotating');
+  
+  setTimeout(() => {
+    a1.classList.remove('rotating');
+    a2.classList.remove('rotating');
+  }, 600);
+  
+  // 随机选择匹配（可能匹配到自己）
+  const idx1 = Math.floor(Math.random() * matchPool.length);
+  let idx2;
+  if (Math.random() < 0.2) {
+    idx2 = idx1; // 20%几率匹配到自己
+  } else {
+    do { idx2 = Math.floor(Math.random() * matchPool.length); } while (idx2 === idx1);
+  }
+  
+  const p1 = matchPool[idx1];
+  const p2 = matchPool[idx2];
+  
+  a1.textContent = avatars[Math.floor(Math.random() * avatars.length)];
+  a2.textContent = avatars[Math.floor(Math.random() * avatars.length)];
+  
+  matchCount++;
+  
+  if (idx1 === idx2) {
+    result.textContent = '😂 恭喜你，匹配到了自己！';
+    desc.textContent = '看来今晚你的真命天子/女就是——你自己。好好爱自己吧！';
+    heart.textContent = '🫂';
+  } else {
+    result.textContent = p1.name + ' ❤️ ' + p2.name;
+    desc.textContent = p1.desc + ' — ' + p2.desc;
+    heart.textContent = Math.random() < 0.3 ? '💩' : '💘';
+    
+    // 自动添加一条评论
+    if (Math.random() < 0.6) {
+      const fakeComments = [
+        `这对锁了🔒 我磕到了！`,
+        `${p1.name}和${p2.name}，在一起！在一起！`,
+        `哇这匹配度也太高了吧（才怪）`,
+        `笑死，这算法是喝多了吧`,
+        `月老：这桩婚事我不同意`,
+      ];
+      const com = fakeComments[Math.floor(Math.random() * fakeComments.length)];
+      comments.unshift({
+        name: '吃瓜系统',
+        avatar: '🤖',
+        text: com,
+        time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+      });
+      saveComments();
+      renderComments();
+    }
+  }
+  
+  tags.innerHTML = '';
+  const allTags = [...p1.tags, ...p2.tags];
+  const uniqueTags = [...new Set(allTags)];
+  uniqueTags.forEach(t => {
+    const span = document.createElement('span');
+    span.className = 'match-tag';
+    const colors = ['#ff6b6b','#ffd93d','#6ec6ff','#00b894','#c44dff'];
+    span.style.background = colors[Math.floor(Math.random() * colors.length)] + '22';
+    span.style.color = colors[Math.floor(Math.random() * colors.length)];
+    span.textContent = '#' + t;
+    tags.appendChild(span);
+  });
+  
+  // 匹配评语
+  const ratings = [
+    '💯 天造地设的一对！（大概吧）',
+    '🤔 这组合…你俩加油',
+    '🔥 今晚月老加班了',
+    '💀 这匹配是来搞笑的吧',
+    '👀 不是，你俩挺有夫妻相的',
+    '😏 我什么都没说，你品，你细品',
+    '🌟 最佳CP！颁发证书（电子版）',
+    '💪 不管怎样，勇敢去爱吧！',
+  ];
+  showToast(ratings[Math.floor(Math.random() * ratings.length)]);
+  
+  // 更新匹配计数
+  const card = document.querySelector('.card-title span[style*="font-weight:400"]');
+  if (card) card.textContent = `· 已匹配成功 ${matchCount} 次`;
+}
+
+// ===== 土味情话 =====
+
+function generatePickup() {
+  const el = document.getElementById('pickupLine');
+  const line = pickupLines[Math.floor(Math.random() * pickupLines.length)];
+  el.innerHTML = `<span class="text">${line}</span>`;
+  showToast('😳 情话已送达，请查收~');
+}
+
+// ===== 福利 =====
+
+function showWelfare(idx) {
+  const modal = document.getElementById('welfareModal');
+  const data = welfareData[idx];
+  document.getElementById('welfareEmoji').textContent = data.emoji;
+  document.getElementById('welfareTitle').textContent = data.title;
+  document.getElementById('welfareDesc').innerHTML = data.desc;
+  modal.classList.add('active');
+}
+
+function closeWelfare() {
+  document.getElementById('welfareModal').classList.remove('active');
+}
+
+// ===== 话题 =====
+
+function showTopic(idx) {
+  showToast('🔥 ' + topics[idx].substring(0, 40) + '…');
+  
+  // 自动添加一条相关评论
+  const t = topics[idx];
+  const short = t.substring(0, 30);
+  comments.unshift({
+    name: '话题小助手',
+    avatar: '📢',
+    text: `参与了话题讨论：${short}…`,
+    time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+  });
+  saveComments();
+  renderComments();
+}
+
+// ===== 评论 =====
+
+function renderComments() {
+  const list = document.getElementById('commentsList');
+  list.innerHTML = '';
+  
+  if (comments.length === 0) {
+    list.innerHTML = '<div style="text-align:center;padding:20px;color:rgba(255,255,255,0.3);font-size:14px;">💤 夜深了，还没有评论…来做第一个深夜话痨吧！</div>';
+    return;
+  }
+  
+  comments.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'comment-item';
+    div.innerHTML = `
+      <div class="comment-avatar">${c.avatar}</div>
+      <div class="comment-body">
+        <div>
+          <span class="comment-name">${c.name}</span>
+          <span class="comment-time">${c.time || '刚刚'}</span>
+        </div>
+        <div class="comment-text">${c.text}</div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function postComment() {
+  const input = document.getElementById('commentInput');
+  const text = input.value.trim();
+  if (!text) {
+    showToast('😅 写点什么再发吧~');
+    return;
+  }
+  
+  const names = ['寂寞的夜','今晚睡不着','熬夜冠军','单身贵族','吃瓜群众','深夜emo','追风少年','撸猫少女','网抑云用户','夜行生物','失眠专业户','月亮不睡我睡'];
+  const avatars = ['😭','😅','🤣','🥹','😏','😎','🤪','🥺','😤','🤯','🥳','😴','🤒','🥶','🤡'];
+  
+  comments.unshift({
+    name: names[Math.floor(Math.random() * names.length)],
+    avatar: avatars[Math.floor(Math.random() * avatars.length)],
+    text: text,
+    time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+  });
+  
+  if (comments.length > 50) comments.pop();
+  
+  saveComments();
+  renderComments();
+  input.value = '';
+  showToast('✅ 已发送！夜深了，早点休息~');
+}
+
+function saveComments() {
+  localStorage.setItem('comments', JSON.stringify(comments));
+}
+
+// ===== 彩蛋 =====
+
+function showEasterEgg() {
+  const texts = [
+    '❤️ 送给每一个深夜刷到的你：你值得被爱，即使现在一个人。',
+    '🎈 你其实很棒的！单身只是暂时的（大概吧）',
+    '🌟 悄悄告诉你：这个页面是一个人花了一晚上做的，和你一样无聊。',
+    '💪 不管今天发生了什么，明天太阳照常升起（虽然你起不起得来另说）。',
+    '🌈 如果看到这里，不如去睡吧。梦里什么都有，包括对象。',
+    '🎮 别刷了！快去睡觉！——来自一个深夜码代码的单身狗开发者',
+  ];
+  showToast(texts[Math.floor(Math.random() * texts.length)]);
+}
+
+// ===== Toast =====
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ===== 启动 =====
+
+init();
+
+// 页面加载后随机触发一些效果
+setTimeout(() => {
+  if (checkinCount === 0) {
+    showToast('🌙 欢迎来到深夜单身俱乐部！来签个到吧~');
+  } else {
+    const nightMsgs = ['🕐 夜深了，还不睡？','🌙 今晚月色真美，可惜…算了','😴 第' + checkinCount + '天熬夜打卡','🍜 是时候来碗泡面了'];
+    showToast(nightMsgs[Math.floor(Math.random() * nightMsgs.length)]);
+  }
+}, 1000);
+</script>
+
+</body>
+</html>
